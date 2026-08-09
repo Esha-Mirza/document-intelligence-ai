@@ -12,21 +12,26 @@ app = FastAPI(title="Document Intelligence", version="1.0.0")
 def root():
     return {"message": "Document Intelligence API"}
 
+# backend/main.py
 @app.post("/analyze/")
 async def analyze_document(file: UploadFile = File(...)):
-    # Extract text from uploaded file
-    text = process_uploaded_file(file)
-    
-    if "Error" in text or "Unsupported" in text:
-        return {"error": text}
-    
-    # Run all agents
-    summary = summary_agent.run(text)
-    redflags = redflag_agent.run(text)
-    decisions = decision_agent.run(text)
-    
-    return {
-        "summary": summary,
-        "redflags": redflags,
-        "decisions": decisions
-    }
+    try:
+        # Extract text
+        file_bytes = await file.read()
+        text = process_uploaded_file(file_bytes, file.content_type)
+        
+        if "Error" in text or "Unsupported" in text:
+            return {"error": text}
+        
+        # Run agents
+        summary = summary_agent.run(text)
+        redflags = redflag_agent.run(text)
+        decisions = decision_agent.run(text)
+        
+        return {
+            "summary": summary,
+            "redflags": redflags,
+            "decisions": decisions
+        }
+    except Exception as e:
+        return {"error": str(e)}
