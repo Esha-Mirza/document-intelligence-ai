@@ -13,7 +13,7 @@ def call_llm(prompt: str) -> str:
                 "stream": False,
                 "max_tokens": 300
             },
-            timeout=30
+            timeout=120   # was 30 — TinyLlama on CPU can genuinely take this long
         )
         return response.json()["response"].strip()
     except Exception as e:

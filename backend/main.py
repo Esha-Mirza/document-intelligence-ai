@@ -12,22 +12,19 @@ app = FastAPI(title="Document Intelligence", version="1.0.0")
 def root():
     return {"message": "Document Intelligence API"}
 
-# backend/main.py
 @app.post("/analyze/")
 async def analyze_document(file: UploadFile = File(...)):
     try:
-        # Extract text
         file_bytes = await file.read()
         text = process_uploaded_file(file_bytes, file.content_type)
-        
+
         if "Error" in text or "Unsupported" in text:
             return {"error": text}
-        
-        # Run agents
+
         summary = summary_agent.run(text)
         redflags = redflag_agent.run(text)
         decisions = decision_agent.run(text)
-        
+
         return {
             "summary": summary,
             "redflags": redflags,
