@@ -672,12 +672,6 @@ AI-generated summaries, risk assessments, recommendations, and extracted decisio
 
 ---
 
-## License
-
-This project is licensed under the **MIT License**.
-
----
-
 ## Acknowledgments
 
 Built with:
