@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1 align="center"> Cognivue </h1>
+<h1 align="center">  Cognivue  </h1>
 
 ### See Beyond the Document
 
