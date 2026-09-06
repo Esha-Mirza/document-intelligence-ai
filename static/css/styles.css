@@ -50,6 +50,7 @@ html, body {
 
 .shell {
   display: flex;
+  align-items: flex-start;
   min-height: 100vh;
 }
 
@@ -89,6 +90,9 @@ html, body {
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
   overflow-y: auto;
 }
 
@@ -381,7 +385,6 @@ html, body {
 .canvas {
   flex: 1;
   padding: 40px;
-  overflow-y: auto;
 }
 
 .empty-state {
@@ -509,23 +512,101 @@ html, body {
 .finding-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px;
+  gap: 24px 12px;
+  padding-top: 6px;
 }
 
-.finding {
-  background: var(--surface-3);
-  border-radius: 6px;
-  padding: 14px 16px;
-  border-left: 3px solid var(--text-muted);
+/* ---- Red flags: a stamped flag-note, not a boxed card ---- */
+
+.finding-redflag {
+  position: relative;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 7px),
+    var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 0 10px 10px 10px;
+  padding: 20px 16px 15px;
 }
 
-.finding-redflag.sev-high { border-left-color: var(--vermilion); }
-.finding-redflag.sev-medium { border-left-color: var(--gold); }
-.finding-redflag.sev-low { border-left-color: var(--text-muted); }
+.finding-redflag .finding-top {
+  margin: 0;
+}
 
-.finding-decision.pri-high { border-left-color: var(--jade); }
-.finding-decision.pri-medium { border-left-color: var(--gold); }
-.finding-decision.pri-low { border-left-color: var(--text-muted); }
+.finding-redflag .severity-tag {
+  position: absolute;
+  top: -11px;
+  left: 16px;
+  transform: rotate(-3deg);
+  background: var(--surface-1);
+  border: 1.5px solid currentColor;
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.4);
+  padding: 3px 10px;
+  border-radius: 3px;
+}
+
+.finding-redflag .finding-title {
+  margin-top: 6px;
+}
+
+/* ---- Decisions: a numbered ledger, not a card grid ---- */
+
+.card-decision .finding-grid {
+  display: block;
+  padding-top: 4px;
+}
+
+.finding-decision {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  column-gap: 16px;
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.finding-decision:first-child {
+  border-top: 1px solid var(--border);
+}
+
+/* finding-rank actually sits nested inside .finding-top in the markup;
+   display:contents "unwraps" that div so its two child spans become
+   direct grid items we can place independently. */
+.finding-decision .finding-top {
+  display: contents;
+}
+
+.finding-decision .severity-tag {
+  grid-column: 2;
+  background: none;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  letter-spacing: 0.08em;
+  align-self: start;
+}
+
+.finding-decision .finding-rank {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  align-self: start;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--jade);
+  opacity: 0.5;
+}
+
+.finding-decision.pri-medium .finding-rank { color: var(--gold); }
+.finding-decision.pri-low .finding-rank { color: var(--text-muted); }
+
+.finding-decision .finding-title,
+.finding-decision .finding-detail {
+  grid-column: 2;
+}
+
+.finding-decision .finding-title {
+  margin-top: 2px;
+}
 
 .finding-top {
   display: flex;
@@ -544,16 +625,13 @@ html, body {
   border-radius: 4px;
 }
 
-.sev-high .severity-tag,
-.pri-high .severity-tag { background: var(--vermilion-fill); color: var(--vermilion); }
-.sev-medium .severity-tag,
-.pri-medium .severity-tag { background: var(--gold-fill); color: var(--gold); }
-.sev-low .severity-tag,
-.pri-low .severity-tag { background: var(--surface-4); color: var(--text-muted); }
+.sev-high .severity-tag { background: var(--vermilion-fill); color: var(--vermilion); }
+.sev-medium .severity-tag { background: var(--gold-fill); color: var(--gold); }
+.sev-low .severity-tag { background: var(--surface-4); color: var(--text-muted); }
 
-.finding-decision .severity-tag { background: var(--jade-fill); color: var(--jade); }
-.finding-decision.pri-medium .severity-tag { background: var(--gold-fill); color: var(--gold); }
-.finding-decision.pri-low .severity-tag { background: var(--surface-4); color: var(--text-muted); }
+.finding-decision.pri-high .severity-tag { color: var(--jade); }
+.finding-decision.pri-medium .severity-tag { color: var(--gold); }
+.finding-decision.pri-low .severity-tag { color: var(--text-muted); }
 
 .finding-rank {
   font-size: 0.68rem;
@@ -605,6 +683,7 @@ html, body {
     transform: translateX(-100%);
     transition: transform 0.25s ease;
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    overflow-y: auto;
   }
 
   .sidebar.is-open { transform: translateX(0); }

@@ -8,7 +8,7 @@ OLLAMA_URL = "http://localhost:11434/api/generate"
 def call_llm(prompt: str, num_predict: int = 350) -> str:
     """Call the local Ollama model.
 
-    Two real bugs fixed here vs. the original:
+    Three real bugs fixed here vs. the original:
     1. Ollama ignores a top-level "max_tokens" field — the generation length
        must be set via options.num_predict. The old code set max_tokens,
        which Ollama silently ignored, so every call ran to the model's full
@@ -16,6 +16,13 @@ def call_llm(prompt: str, num_predict: int = 350) -> str:
     2. Ollama unloads a model from memory after a few minutes idle, so back
        -to-back calls (summary, then red flags, then decisions) could each
        pay a fresh model-load cost. keep_alive keeps it warm between calls.
+    3. Ollama (CPU, single model instance) generally runs one generation at
+       a time — sending 3 requests concurrently doesn't make it generate 3
+       at once, it queues 2 of them. A queued request's own timeout clock
+       starts the moment it's sent, not when generation actually begins, so
+       a short 120s timeout could expire while a call was still waiting in
+       line behind the other two. 300s gives enough headroom to survive
+       that queuing on a typical CPU box.
     """
     try:
         response = requests.post(
@@ -30,7 +37,7 @@ def call_llm(prompt: str, num_predict: int = 350) -> str:
                     "temperature": 0.35,
                 },
             },
-            timeout=120,
+            timeout=300,
         )
         return response.json()["response"].strip()
     except Exception as e:
