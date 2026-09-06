@@ -21,14 +21,13 @@ Upload a PDF, Word doc, or text file and get back a structured executive summary
 
 <div align="center">
 
+<img width="1917" height="858" alt="Image" src="https://github.com/user-attachments/assets/bbd6790f-74d4-41ff-a8a6-85973db03231" />
 
-<img width="1917" height="867" alt="Image" src="https://github.com/user-attachments/assets/6bba5bb1-e2a5-42f6-9018-48739fdf2f21" />
+<img width="1917" height="867" alt="Image" src="https://github.com/user-attachments/assets/81094ed4-4321-4673-98c6-fd6cb57c4525" />
 
+<img width="1917" height="871" alt="Image" src="https://github.com/user-attachments/assets/d15348ed-9f6b-4563-a1b0-92a86e31c325" />
 
-<img width="1771" height="872" alt="Image" src="https://github.com/user-attachments/assets/23779745-881a-41d8-a9ed-26322158085d" />
-
-
-<img width="1020" height="708" alt="Image" src="https://github.com/user-attachments/assets/9f7012a2-2c1d-42d5-ae6f-bd8df772ef83" />
+<img width="1377" height="707" alt="Image" src="https://github.com/user-attachments/assets/9d607a1d-39e0-49e5-adaa-c8534432b6d7" />
 
 
 </div>
