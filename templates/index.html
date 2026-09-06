@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document Intelligence — Archival Telemetry Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+<div class="shell">
+
+  <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle agent panel" aria-expanded="false">
+    <span>☰</span> Agents
+  </button>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="brand-mark">DI</span>
+        <span class="brand-status"><span class="pulse-dot"></span> Archival Telemetry v2.5</span>
+      </div>
+      <h1 class="brand-title">Document<br><em>Intelligence</em></h1>
+      <p class="brand-sub">Three autonomous agents read the file. Findings synthesized in parallel.</p>
+    </div>
+
+    <div class="fleet">
+      <div class="fleet-header">
+        <span class="fleet-label">Agent Fleet Status</span>
+        <span class="fleet-state" id="fleet-state">Idle</span>
+      </div>
+      <ul class="fleet-list">
+        <li class="fleet-item agent-summary" id="fleet-summary">
+          <span class="fleet-dot"></span>
+          <div class="fleet-item-body">
+            <div class="fleet-item-top"><span>Summary agent</span><span class="fleet-item-state" id="fleet-summary-state">—</span></div>
+            <p>Extracting core synthesis &amp; key points</p>
+          </div>
+        </li>
+        <li class="fleet-item agent-redflag" id="fleet-redflag">
+          <span class="fleet-dot"></span>
+          <div class="fleet-item-body">
+            <div class="fleet-item-top"><span>Red flag agent</span><span class="fleet-item-state" id="fleet-redflag-state">—</span></div>
+            <p>Scanning risk &amp; compliance signals</p>
+          </div>
+        </li>
+        <li class="fleet-item agent-decision" id="fleet-decision">
+          <span class="fleet-dot"></span>
+          <div class="fleet-item-body">
+            <div class="fleet-item-top"><span>Decision agent</span><span class="fleet-item-state" id="fleet-decision-state">—</span></div>
+            <p>Ranking actions by priority</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="ingestion">
+      <span class="fleet-label">Current Ingestion</span>
+
+      <form id="upload-form">
+        <label for="file-input" class="dropzone" id="dropzone">
+          <span class="dropzone-title" id="dropzone-title">Drop a document here</span>
+          <span class="dropzone-sub" id="dropzone-sub">or click to browse — .pdf, .docx, .txt</span>
+        </label>
+        <input type="file" id="file-input" accept=".pdf,.docx,.txt" hidden>
+        <button type="submit" id="analyze-btn" disabled>Analyze document</button>
+      </form>
+
+      <div class="status-line" id="status-line"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-crumb">Investigations <span class="crumb-sep">/</span> <strong id="topbar-filename">No document</strong></div>
+      <div class="topbar-meta" id="topbar-latency"></div>
+    </header>
+
+    <div class="canvas">
+      <div class="empty-state" id="empty-state">
+        <p>No case open yet.</p>
+        <p class="empty-state-sub">Upload a document on the left to begin analysis.</p>
+      </div>
+
+      <div class="reports" id="reports" hidden>
+
+        <section class="report-card card-summary">
+          <div class="card-head">
+            <span class="agent-badge badge-summary">Summary Agent</span>
+            <span class="card-head-sub">Executive Overview</span>
+          </div>
+          <p class="overview-text" id="summary-overview"></p>
+          <ul class="key-points" id="summary-points"></ul>
+        </section>
+
+        <section class="report-card card-redflag">
+          <div class="card-head">
+            <span class="agent-badge badge-redflag">Red Flag Agent</span>
+            <span class="card-head-sub">Risk &amp; Anomaly Detection</span>
+            <span class="count-pill pill-redflag" id="redflag-count"></span>
+          </div>
+          <div class="finding-grid" id="redflag-list"></div>
+        </section>
+
+        <section class="report-card card-decision">
+          <div class="card-head">
+            <span class="agent-badge badge-decision">Decision Agent</span>
+            <span class="card-head-sub">Prioritized Actions</span>
+          </div>
+          <div class="finding-grid" id="decision-list"></div>
+        </section>
+
+        <button class="download-btn" id="download-btn">Download full report (.txt)</button>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
