@@ -6,19 +6,20 @@ def run(text: str) -> list:
 risks, liabilities, missing protections, unusual terms, or compliance concerns.
 
 Respond with ONLY valid JSON, no prose, no markdown code fences, as an array of
-1 to 5 objects in exactly this shape:
+1 to 4 objects in exactly this shape:
 [
-  {{"severity": "High", "issue": "short title of the risk", "detail": "1-2 sentence explanation of why it matters"}}
+  {{"severity": "High", "issue": "short title of the risk (max 8 words)", "detail": "ONE short sentence, max 20 words, explaining why it matters"}}
 ]
 
 severity must be exactly "High", "Medium", or "Low". Base every issue on
 something actually present in the document — do not invent clauses or figures
 that aren't there. If there are genuinely no notable risks, return [].
+Keep detail brief — one sentence, not a paragraph.
 
 Document:
 {text[:3000]}"""
 
-    data, raw = call_llm_json(prompt, num_predict=450)
+    data, raw = call_llm_json(prompt, num_predict=600)
 
     if isinstance(data, list):
         return data

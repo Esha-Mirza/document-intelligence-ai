@@ -404,7 +404,8 @@ html, body {
 }
 
 .reports {
-  max-width: 780px;
+  width: 100%;
+  max-width: 1180px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -474,6 +475,7 @@ html, body {
   line-height: 1.6;
   color: var(--text-primary);
   margin: 0 0 14px;
+  max-width: 70ch;
 }
 
 .key-points {
@@ -481,8 +483,8 @@ html, body {
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 20px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px 24px;
 }
 
 .key-points li {
@@ -506,7 +508,7 @@ html, body {
 
 .finding-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
 }
 
@@ -612,7 +614,9 @@ html, body {
 
   .topbar { padding: 16px 20px; }
   .canvas { padding: 24px 20px; }
+}
 
+@media (max-width: 600px) {
   .key-points,
   .finding-grid {
     grid-template-columns: 1fr;

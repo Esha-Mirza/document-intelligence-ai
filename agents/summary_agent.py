@@ -10,14 +10,14 @@ Respond with ONLY valid JSON, no prose, no markdown code fences, in exactly this
   "key_points": ["short factual point", "short factual point"]
 }}
 
-Include 3 to 5 key_points. Each must be a single factual sentence pulled directly
-from the document — a date, figure, party name, or commitment. Do not invent
-details that aren't in the text.
+Include 3 to 5 key_points. Each must be a single short factual sentence (max
+15 words) pulled directly from the document — a date, figure, party name, or
+commitment. Do not invent details that aren't in the text.
 
 Document:
 {text[:3000]}"""
 
-    data, raw = call_llm_json(prompt, num_predict=350)
+    data, raw = call_llm_json(prompt, num_predict=550)
 
     if isinstance(data, dict) and "overview" in data:
         data.setdefault("key_points", [])

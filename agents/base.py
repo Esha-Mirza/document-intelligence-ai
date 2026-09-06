@@ -37,12 +37,73 @@ def call_llm(prompt: str, num_predict: int = 350) -> str:
         return f"Error: {str(e)}"
 
 
-def call_llm_json(prompt: str, num_predict: int = 400):
+def _repair_truncated_json(snippet: str):
+    """Best-effort recovery for a JSON value (object OR array) that num_predict
+    cut off before it finished generating.
+
+    This handles two shapes we've hit in practice:
+    - An array of objects truncated mid-object (decisions/red flags) — we cut
+      back to the last object that closed cleanly and close the array there.
+    - An object truncated after a complete nested array but before the
+      object's own closing brace (summary's {overview, key_points: [...]})
+      — everything up to that point is valid, it just needs the outer
+      brace(s) appended.
+
+    General approach: walk the text tracking which containers are still
+    open. Every time a container closes, or a bare string element inside an
+    array finishes, that's a "safe" point to cut — record it along with
+    whatever containers are still open at that moment. At the end, take the
+    last safe point and close out whatever's still open there.
+    """
+    if not snippet or snippet[0] not in "[{":
+        return None
+
+    stack = []       # currently-open containers, in the order opened
+    safe_cuts = []   # (index_after_this_point, stack_snapshot_at_this_point)
+    in_string = False
+    escape = False
+
+    for i, ch in enumerate(snippet):
+        if in_string:
+            if escape:
+                escape = False
+            elif ch == "\\":
+                escape = True
+            elif ch == '"':
+                in_string = False
+                # A bare string element just closed — if we're directly
+                # inside an array (not a dict value about to need more),
+                # this is a safe place to cut.
+                if stack and stack[-1] == "[":
+                    safe_cuts.append((i + 1, list(stack)))
+            continue
+
+        if ch == '"':
+            in_string = True
+        elif ch in "[{":
+            stack.append(ch)
+        elif ch in "]}":
+            if stack:
+                stack.pop()
+            safe_cuts.append((i + 1, list(stack)))
+
+    if not safe_cuts:
+        return None
+
+    idx, remaining = safe_cuts[-1]
+    closers = "".join("}" if c == "{" else "]" for c in reversed(remaining))
+    return snippet[:idx] + closers
+
+
+def call_llm_json(prompt: str, num_predict: int = 500):
     """Call the LLM expecting a JSON value back, and parse it defensively.
 
     Small local models often wrap JSON in stray prose or code fences even
     when told not to, so we locate the outermost [...] or {...} block
-    ourselves rather than trusting json.loads on the raw response.
+    ourselves rather than trusting json.loads on the raw response. If the
+    response was cut off by num_predict before finishing — whether that's
+    an array or an object — we recover everything that generated cleanly
+    instead of throwing the whole response away.
 
     Returns (parsed_value_or_None, raw_text).
     """
@@ -55,11 +116,19 @@ def call_llm_json(prompt: str, num_predict: int = 400):
         return None, raw
     start = min(starts)
     end = max(raw.rfind("]"), raw.rfind("}"))
-    if end == -1 or end < start:
-        return None, raw
 
-    snippet = raw[start:end + 1]
+    snippet = raw[start:end + 1] if end != -1 and end >= start else raw[start:]
+
     try:
         return json.loads(snippet), raw
     except json.JSONDecodeError:
-        return None, raw
+        pass
+
+    repaired = _repair_truncated_json(snippet)
+    if repaired:
+        try:
+            return json.loads(repaired), raw
+        except json.JSONDecodeError:
+            pass
+
+    return None, raw
